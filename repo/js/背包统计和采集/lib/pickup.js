@@ -244,7 +244,7 @@ var Pickup = (function () {
     }
 
     /**
-     * OCR 兜底用的全量物品名：路线物品 + 背包图标库全部名字（含怪物掉落 162 种）。
+     * OCR 兜底用的全量物品名：路线物品 + 文本物品名库全部名字（含怪物掉落）。
      * 采集兽肉时顺手打死丘丘人，F 提示是「破损的面具」这种不在路线里的名字，也能认出来按 F。
      */
     var ocrVocab = null;
@@ -260,8 +260,8 @@ var Pickup = (function () {
         }
         try {
             if (knownNames) for (var i = 0; i < knownNames.length; i++) add(knownNames[i]);
-            if (typeof BagScan !== "undefined" && BagScan && typeof BagScan.allNames === "function") {
-                var all = BagScan.allNames() || [];
+            if (typeof ItemNames !== "undefined" && ItemNames && typeof ItemNames.all === "function") {
+                var all = ItemNames.all() || [];
                 for (var j = 0; j < all.length; j++) add(all[j]);
             }
         } catch (e) { }

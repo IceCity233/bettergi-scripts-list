@@ -6,6 +6,11 @@
  *  - 指定采集改为关键词模糊匹配（路线目录名包含关键词即可）
  *  - 怪物掉落自动从 assets/monster_drops.json 读取，按顺序对应 2/3/4 星档
  *
+ * v1.9.0
+ *  - 只保留「背包扫描」JS 引擎（RefScan）做数量识别
+ *  - 移除 BGI 本体 CountInventoryItem 和 bagscan 图标扫描，不再加载 lib/inventory.js、lib/bagscan.js
+ *  - 物品名库改为纯文本 assets/item_names.json，供拾取 OCR 和全量清单使用
+ *
  * v1.8.0
  *  - 拾取：物品堆太多、F 图标消失时，识别「拾取滚轮」图标自动下滑滚轮（照采集cd管理/AutoHoeingOneDragon）
  *  - 拾取：路线物品对不上时继续匹配全部 170 张模板；还认不出就 OCR 读 F 提示，和背包图标库全量物品名（含怪物掉落）比对
@@ -36,14 +41,13 @@
  *  - 特殊物品改为白名单：不选不跑，勾选什么跑什么
  *  - 大类全不选时按细分项运行，不再因零个大类而把全库跑一遍
  *
- * 依赖：BetterGI 的「地图追踪」与「背包物品计数」，需要在调度器的配置组里运行。
+ * 依赖：BetterGI 的「地图追踪」与脚本自带的「背包扫描」JS 引擎，需要在调度器的配置组里运行。
  */
+eval(file.readTextSync("lib/itemnames.js"));
 eval(file.readTextSync("lib/cd.js"));
 eval(file.readTextSync("lib/world.js"));
-eval(file.readTextSync("lib/inventory.js"));
 eval(file.readTextSync("lib/routes.js"));
 eval(file.readTextSync("lib/notify.js"));
-eval(file.readTextSync("lib/bagscan.js"));
 eval(file.readTextSync("lib/pickup.js"));
 eval(file.readTextSync("lib/refscan.js"));
 
@@ -54,7 +58,7 @@ var DROP_FILE = "assets/monster_drops.json";
 (async function () {
     var T0 = Date.now();
     var S = (typeof settings !== "undefined" && settings) ? settings : {};
-    log.info("背包统计和采集 v1.8.0 启动");
+    log.info("背包统计和采集 v1.9.0 启动");
 
     // ---------------- 配置 ----------------
     function txt(key, def) {
@@ -197,8 +201,7 @@ var DROP_FILE = "assets/monster_drops.json";
     var forceRun = flag("forceRun", false);
     var autoStale = true;
     var notifyOn = flag("notify", true);
-    var countMethod = "背包扫描（扫到什么算什么，没有=0，不做二次扫描）";
-    var useIconAll = true;
+    var countMethod = "背包扫描 JS 引擎（RefScan，扫到什么算什么，没有=0）";
     var useIconFill = false;
     var clearCD = flag("clearCD", false);
     var pickupMode = txt("pickupMode", "模板匹配拾取（自己按F）");
@@ -587,7 +590,7 @@ var DROP_FILE = "assets/monster_drops.json";
                     if (uncounted.hasOwnProperty(uk) && !refMap.hasOwnProperty(uk)) unknown.push(uk);
                 }
             } else {
-                all = BagScan.allNames().slice().sort();
+                all = ItemNames.all().slice().sort();
                 for (var i = 0; i < all.length; i++) {
                     var n = all[i];
                     if (uncounted[n]) { unknown.push(n); continue; }
